@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Galaxia Keni 💖</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:black;
+    font-family:sans-serif;
+}
+
+canvas{display:block;}
+
+#startScreen{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:radial-gradient(circle,#0a0a2a,#000);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    color:#ffd6ff;
+    font-size:28px;
+    text-align:center;
+    z-index:10;
+    cursor:pointer;
+}
+
+#message{
+    position:absolute;
+    top:15%;
+    width:100%;
+    text-align:center;
+    font-size:28px;
+    color:#ffc6ff;
+    text-shadow:0 0 20px #ff66cc;
+    display:none;
+    z-index:5;
+}
+
+#buttons{
+    position:absolute;
+    top:30%;
+    width:100%;
+    text-align:center;
+    display:none;
+    z-index:6;
+}
+
+button{
+    padding:15px 25px;
+    margin:10px;
+    font-size:18px;
+    border:none;
+    border-radius:25px;
+    background:#ff66cc;
+    color:white;
+    box-shadow:0 0 20px #ff66cc;
+    cursor:pointer;
+}
+
+#finalMessage{
+    position:absolute;
+    top:40%;
+    width:100%;
+    text-align:center;
+    font-size:40px;
+    color:#fff0ff;
+    display:none;
+    text-shadow:0 0 30px #ff1493;
+    z-index:7;
+}
+
+/* ANIMATRONIC */
+#animatronic{
+position:absolute;
+bottom:0;
+width:100%;
+height:50%;
+display:none;
+justify-content:center;
+align-items:flex-end;
+z-index:8;
+}
+
+.bear{
+width:180px;
+height:220px;
+background:#8b5a2b;
+border-radius:90px 90px 60px 60px;
+position:relative;
+animation:bounce 2s infinite ease-in-out;
+}
+
+.ear{
+width:60px;
+height:60px;
+background:#8b5a2b;
+border-radius:50%;
+position:absolute;
+top:-30px;
+}
+
+.ear.left{left:10px;}
+.ear.right{right:10px;}
+
+.eye{
+width:20px;
+height:20px;
+background:black;
+border-radius:50%;
+position:absolute;
+top:70px;
+animation:blink 3s infinite;
+}
+
+.eye.left{left:50px;}
+.eye.right{right:50px;}
+
+.bear-heart{
+width:40px;
+height:40px;
+background:red;
+position:absolute;
+bottom:50px;
+left:50%;
+transform:translateX(-50%) rotate(-45deg);
+}
+
+.bear-heart:before,
+.bear-heart:after{
+content:"";
+width:40px;
+height:40px;
+background:red;
+border-radius:50%;
+position:absolute;
+}
+
+.bear-heart:before{top:-20px;left:0;}
+.bear-heart:after{left:20px;top:0;}
+
+@keyframes bounce{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-20px);}
+}
+
+@keyframes blink{
+0%,90%,100%{height:20px;}
+95%{height:2px;}
+}
+
+.confetti{
+position:absolute;
+width:8px;
+height:15px;
+top:-20px;
+animation:fall linear infinite;
+}
+
+@keyframes fall{
+to{transform:translateY(100vh) rotate(360deg);}
+}
+</style>
+</head>
+
+<body>
+
+<div id="startScreen">
+Toca la luna para empezar 🌙
+</div>
+
+<div id="message">
+¿Te gustaría que fuera tu San Valentín My keni? 💖
+</div>
+
+<div id="buttons">
+<button onclick="acceptLove()">Sí 💕</button>
+<button onclick="acceptLove()">Obvio que sí 😘</button>
+</div>
+
+<div id="finalMessage">
+💖 Siempre seré tuyo, My keni 💖
+</div>
+
+<div id="animatronic">
+<div class="bear">
+<div class="ear left"></div>
+<div class="ear right"></div>
+<div class="eye left"></div>
+<div class="eye right"></div>
+<div class="bear-heart"></div>
+</div>
+</div>
+
+<div id="player" style="display:none;"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+
+let player;
+let started=false;
+let celebration=false;
+
+/* YOUTUBE */
+function onYouTubeIframeAPIReady(){
+player=new YT.Player('player',{
+height:'0',
+width:'0',
+videoId:'2Vv-BfVoq4g',
+playerVars:{autoplay:0,loop:1,playlist:'2Vv-BfVoq4g'}
+});
+}
+
+/* ESCENA */
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,5000);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+document.body.appendChild(renderer.domElement);
+camera.position.z=900;
+
+/* ESTRELLAS BRILLANTES */
+const starsGeometry=new THREE.BufferGeometry();
+const starVertices=[];
+for(let i=0;i<4000;i++){
+starVertices.push((Math.random()-0.5)*6000);
+starVertices.push((Math.random()-0.5)*6000);
+starVertices.push((Math.random()-0.5)*6000);
+}
+starsGeometry.setAttribute('position',new THREE.Float32BufferAttribute(starVertices,3));
+const starsMaterial=new THREE.PointsMaterial({
+color:0xffffff,
+size:2
+});
+const starField=new THREE.Points(starsGeometry,starsMaterial);
+scene.add(starField);
+
+/* LUZ */
+scene.add(new THREE.AmbientLight(0xffc6ff,0.7));
+const pointLight=new THREE.PointLight(0xffffff,1.5);
+pointLight.position.set(500,500,500);
+scene.add(pointLight);
+
+/* LUNA CON TEXTURA REAL */
+const textureLoader=new THREE.TextureLoader();
+const moonTexture=textureLoader.load("https://threejs.org/examples/textures/moon.jpg");
+
+const moon=new THREE.Mesh(
+new THREE.SphereGeometry(150,64,64),
+new THREE.MeshStandardMaterial({map:moonTexture})
+);
+scene.add(moon);
+
+/* CORAZÓN REAL */
+const heartShape=new THREE.Shape();
+heartShape.moveTo(0,0);
+heartShape.bezierCurveTo(0,0,-50,-50,-100,0);
+heartShape.bezierCurveTo(-150,50,-100,100,0,150);
+heartShape.bezierCurveTo(100,100,150,50,100,0);
+heartShape.bezierCurveTo(50,-50,0,0,0,0);
+
+const heartGeo=new THREE.ExtrudeGeometry(heartShape,{
+depth:40,
+bevelEnabled:true,
+bevelSize:5,
+bevelThickness:5
+});
+const heartMat=new THREE.MeshStandardMaterial({
+color:0xff4da6,
+metalness:0.6,
+roughness:0.2
+});
+const heart=new THREE.Mesh(heartGeo,heartMat);
+heart.position.set(300,-100,0);
+scene.add(heart);
+
+/* ANIMACIÓN */
+function animate(){
+requestAnimationFrame(animate);
+
+moon.rotation.y+=0.002;
+
+heart.position.x=Math.cos(Date.now()*0.002)*350;
+heart.position.z=Math.sin(Date.now()*0.002)*350;
+heart.rotation.y+=0.02;
+
+if(celebration && camera.position.z>500){
+camera.position.z-=2;
+heart.scale.set(
+1+Math.sin(Date.now()*0.01)*0.2,
+1+Math.sin(Date.now()*0.01)*0.2,
+1
+);
+}
+
+renderer.render(scene,camera);
+}
+animate();
+
+/* CLICK EN LA LUNA */
+document.getElementById("startScreen").addEventListener("click",()=>{
+if(!started){
+started=true;
+document.getElementById("startScreen").style.display="none";
+document.getElementById("message").style.display="block";
+document.getElementById("buttons").style.display="block";
+if(player) player.playVideo();
+}
+});
+
+/* ACEPTAR AMOR */
+function acceptLove(){
+celebration=true;
+document.getElementById("buttons").style.display="none";
+document.getElementById("finalMessage").style.display="block";
+document.getElementById("animatronic").style.display="flex";
+
+for(let i=0;i<100;i++){
+let conf=document.createElement("div");
+conf.classList.add("confetti");
+conf.style.left=Math.random()*100+"vw";
+conf.style.background=`hsl(${Math.random()*360},70%,70%)`;
+conf.style.animationDuration=2+Math.random()*3+"s";
+document.body.appendChild(conf);
+}
+}
+
+</script>
+</body>
+</html>
